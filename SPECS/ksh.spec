@@ -8,7 +8,7 @@ Group:        System Environment/Shells
 #CPL everywhere else (for KSH itself)
 License:      EPL
 Version:      20120801
-Release:      11%{?dist}
+Release:      19%{?dist}
 Source0:      http://www.research.att.com/~gsf/download/tgz/ast-ksh.%{releasedate}.tgz
 Source1:      http://www.research.att.com/~gsf/download/tgz/INIT.%{releasedate}.tgz
 Source2:      kshcomp.conf
@@ -60,7 +60,30 @@ Patch30: ksh-20120801-mlikfiks.patch
 
 # not yet upstream, related to 2012-08-01 rebase
 Patch31: ksh-20120801-covsfix.patch
-Patch100: ksh-20120801-mtty.patch
+
+# rhbz#1007816
+Patch32: ksh-20100621-manfix3.patch
+
+# rhbz#1016611
+Patch33: ksh-20120801-nomulti.patch
+
+# for ksh <= 2014-01-14, rhbz#
+Patch34: ksh-20120801-mtty.patch
+
+# from upstream, rbzh#1048272
+Patch35: ksh-20120801-fd2lost.patch
+
+# sent upstream 2014-01, rhbz#1047507
+Patch36: ksh-20120801-argvfix.patch
+
+# for ksh <= 2014-01-14, rhbz#1048995
+Patch37: ksh-20120801-memlik3.patch
+
+# for ksh <= 2013-04-09, rhbz#960371
+Patch38: ksh-20120801-lexfix.patch
+
+# not yet upstream, for ksh <= 2014-02-26, rhbz#1070328
+Patch39: ksh-20120801-filecomsubst.patch
 
 BuildRoot:    %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 Conflicts:    pdksh
@@ -96,7 +119,14 @@ with "sh" (the Bourne Shell).
 %patch29 -p1 -b .longer
 %patch30 -p1 -b .mlikfiks
 %patch31 -p1 -b .covsfix
-%patch100 -p1 -b .mtty
+%patch32 -p1 -b .manfix3
+%patch33 -p1 -b .nomulti
+%patch34 -p1 -b .mtty
+%patch35 -p1 -b .fd2lost
+%patch36 -p1 -b .argvfix
+%patch37 -p1 -b .memlik3
+%patch38 -p1 -b .lexfix
+%patch39 -p1 -b .filecomsubst
 
 #/dev/fd test does not work because of mock
 sed -i 's|ls /dev/fd|ls /proc/self/fd|' src/cmd/ksh93/features/options
@@ -213,6 +243,35 @@ fi
     rm -rf $RPM_BUILD_ROOT
 
 %changelog
+* Wed Feb 26 2014 Michal Hlavinka <mhlavink@redhat.com> - 20120801-19
+- reading a file via command substitution did not work when any of stdin,
+  stdout or stderr were closed (#1070328)
+
+* Tue Feb 11 2014 Michal Hlavinka <mhlavink@redhat.com> - 20120801-18
+- fix lexical parser crash (#1062220)
+
+* Thu Jan 30 2014 Michal Hlavinka <mhlavink@redhat.com> - 20120801-17
+- add missing patch and rebuild (#1048995)
+
+* Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 20120801-16
+- Mass rebuild 2014-01-24
+
+* Wed Jan 22 2014 Michal Hlavinka <mhlavink@redhat.com> - 20120801-15
+- fix argv rewrite (#1047507)
+- fix memory leak (#1048995)
+- standard error output could get misdirected (#1048272)
+
+* Fri Jan 03 2014 Michal Hlavinka <mhlavink@redhat.com> - 20120801-14
+- fix interactive mode hangs (#1034909)
+
+* Fri Dec 27 2013 Daniel Mach <dmach@redhat.com> - 20120801-13
+- Mass rebuild 2013-12-27
+
+* Tue Nov 26 2013 Michal Hlavinka <mhlavink@redhat.com> - 20120801-12
+- ksh sometimes wrote wrong byte sequence to terminal when vi editing 
+  mode was used (#1026360)
+- fix errors in man page (#1030867)
+
 * Wed Oct 30 2013 Michal Hlavinka <mhlavink@redhat.com> - 20120801-11
 - ksh stops on read when monitor mode is enabled (#1023110)
 
