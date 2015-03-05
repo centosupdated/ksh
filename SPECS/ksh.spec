@@ -8,7 +8,7 @@ Group:        System Environment/Shells
 #CPL everywhere else (for KSH itself)
 License:      EPL
 Version:      20120801
-Release:      19%{?dist}
+Release:      22%{?dist}
 Source0:      http://www.research.att.com/~gsf/download/tgz/ast-ksh.%{releasedate}.tgz
 Source1:      http://www.research.att.com/~gsf/download/tgz/INIT.%{releasedate}.tgz
 Source2:      kshcomp.conf
@@ -85,6 +85,47 @@ Patch38: ksh-20120801-lexfix.patch
 # not yet upstream, for ksh <= 2014-02-26, rhbz#1070328
 Patch39: ksh-20120801-filecomsubst.patch
 
+# for ksh <= 2014-06-25, rhbz#825520,rhbz#1084406
+Patch40: ksh-20120801-crash.patch
+
+# for ksh < 2013-03-19, rhbz#1085385
+Patch41: ksh-20120801-sufix.patch
+
+# sent upstream, rhbz#1099935
+Patch42: ksh-20140301-fikspand.patch
+
+# for ksh < 2014-04-15, rhbz#1070871
+Patch43: ksh-20120801-roundit.patch
+
+# for ksh < 2014-04-15, rhbz#1111120
+Patch44: ksh-20120801-heresub.patch
+
+# not included upstream yet, rhbz#1077090
+Patch45: ksh-20140415-hokaido.patch
+
+# for ksh < 2012-10-04, rhbz#1121960
+Patch46: ksh-20120801-tpstl.patch
+
+# sent upstream, rhbz#1100215
+Patch47: ksh-20120801-manfix4.patch
+
+# not upstream yet, rhbz#1100215
+Patch48: ksh-20120801-fununset.patch
+
+# for ksh < 2014-06-25, rhbz#1109893
+Patch49: ksh-20120801-cdfix3.patch
+
+# sent upstream, rhbz#1116506
+Patch50: ksh-20120801-locking.patch
+
+# for ksh <= 2013-06-13, rhbz#1133585
+Patch51: ksh-20130613-cdfix4.patch
+
+Patch52: ksh-20120801-retfix.patch
+
+# sent upstream, for ksh <= 2014-09-30
+Patch53: ksh-20120801-cdfork.patch
+
 BuildRoot:    %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 Conflicts:    pdksh
 Requires: coreutils, diffutils, chkconfig
@@ -127,6 +168,20 @@ with "sh" (the Bourne Shell).
 %patch37 -p1 -b .memlik3
 %patch38 -p1 -b .lexfix
 %patch39 -p1 -b .filecomsubst
+%patch40 -p1 -b .crash
+%patch41 -p1 -b .sufix
+%patch42 -p1 -b .fikspand
+%patch43 -p1 -b .roundit
+%patch44 -p1 -b .heresub
+%patch45 -p1 -b .hokaido
+%patch46 -p1 -b .tpstl
+%patch47 -p1 -b .manfix4
+%patch48 -p1 -b .fununset
+%patch49 -p1 -b .cdfix3
+%patch50 -p1 -b .locking
+%patch51 -p1 -b .cdfix4
+%patch52 -p1 -b .retfix
+%patch53 -p1 -b .cdfork
 
 #/dev/fd test does not work because of mock
 sed -i 's|ls /dev/fd|ls /proc/self/fd|' src/cmd/ksh93/features/options
@@ -136,7 +191,7 @@ sed -i '/-c sh\/main.c/s|${mam_cc_FLAGS} |${mam_cc_FLAGS} ${CCFLAGS} |p' src/cmd
 
 %build
 XTRAFLAGS=""
-for f in -Wmissing-braces -Wunused-result -Wreturn-type -Wint-to-pointer-cast -Wno-parentheses -Wno-unused -Wno-unused-but-set-variable -Wno-cpp
+for f in -Wno-unknown-pragmas -Wno-missing-braces -Wno-unused-result -Wno-return-type -Wno-int-to-pointer-cast -Wno-parentheses -Wno-unused -Wno-unused-but-set-variable -Wno-cpp
 do
   gcc $f -E - </dev/null >/dev/null 2>&1 && XTRAFLAGS="$XTRAFLAGS $f"
 done
@@ -145,7 +200,7 @@ done
 ./bin/package make mamake ||:
 export CCFLAGS="$RPM_OPT_FLAGS -fno-strict-aliasing $XTRAFLAGS -DSHOPT_AUDIT"
 export CC=gcc
-./bin/package "make"
+./bin/package make -S
 
 
 %install
@@ -158,6 +213,8 @@ mkdir -p $RPM_BUILD_ROOT%{_sysconfdir}/skel
 install -m 644 %{SOURCE4} $RPM_BUILD_ROOT%{_sysconfdir}/skel/.kshrc
 install -m 644 %{SOURCE3} $RPM_BUILD_ROOT%{_sysconfdir}/kshrc
 install -D -m 644 %{SOURCE2} $RPM_BUILD_ROOT%{_sysconfdir}/binfmt.d/kshcomp.conf
+
+ln -s /bin/ksh93 $RPM_BUILD_ROOT/bin/rksh
 
 #fool rpmbuild about %ghost files
 touch $RPM_BUILD_ROOT/bin/ksh
@@ -184,13 +241,16 @@ ls core.* 2>/dev/null ||:
 exit 0
 
 %post
-if [ ! -f /etc/shells ]; then
-        echo "/bin/ksh" > /etc/shells
-else
-        if ! grep -q '^/bin/ksh$' /etc/shells ; then
-                echo "/bin/ksh" >> /etc/shells
+for s in /bin/ksh /bin/rksh
+do
+  if [ ! -f /etc/shells ]; then
+        echo "$s" > /etc/shells
+  else
+        if ! grep -q '^'"$s"'$' /etc/shells ; then
+                echo "$s" >> /etc/shells
         fi
-fi
+  fi
+done
 
 /bin/systemctl try-restart systemd-binfmt.service >/dev/null 2>&1 || :
 %{_sbindir}/alternatives --install /bin/ksh ksh \
@@ -213,9 +273,12 @@ if [ $1 = 0 ]; then
 fi
 
 %postun
-if [ ! -f /bin/ksh ]; then
-	sed -i '/^\/bin\/ksh$/ d' /etc/shells
-fi
+for s in /bin/ksh /bin/rksh
+do
+  if [ ! -f $s ]; then
+	sed -i '\|^'"$s"'$|d' /etc/shells
+  fi
+done
 
 %verifyscript
 echo -n "Looking for ksh in /etc/shells... "
@@ -231,6 +294,7 @@ fi
 %doc src/cmd/ksh93/COMPATIBILITY src/cmd/ksh93/RELEASE src/cmd/ksh93/TYPES 
 # LICENSE file is missing, temporarily?
 /bin/ksh93
+/bin/rksh
 %ghost /bin/ksh
 /usr/bin/shcomp
 %{_mandir}/man1/ksh93.1.gz
@@ -243,6 +307,29 @@ fi
     rm -rf $RPM_BUILD_ROOT
 
 %changelog
+* Mon Nov 24 2014 Michal Hlavinka <mhlavink@redhat.com> - 20120801-22
+- fix postun scriptlet (#1146161)
+
+* Tue Sep 30 2014 Michal Hlavinka <mhlavink@redhat.com> - 20120801-21
+- include symlink for restricted shell (#1146161)
+- ksh hangs when command substitution containing pipe fills out the pipe buffer (#1138751)
+- current directory could differ from PWD (#1135573)
+- cd builtin could break IO redirection (#1133585)
+- return code from a function could be wrong (#1116507)
+
+* Tue Jul 22 2014 Michal Hlavinka <mhlavink@redhat.com> - 20120801-20
+- fix segfault in job list code (#1084406)
+- do not resend signal on termination (#1085385)
+- fix brace expansion on/off (#1099935)
+- fix incorrect rounding of numsers 0.5 < |x| <1.0 in printf (#1070871)
+- fix parser errors related to the end of the here-document marker (#1111120)
+- ksh hangs when command substitution fills out the pipe buffer (#1077090)
+- using typeset -l with a restricted variabled caused segmentation fault (#1121960)
+- monitor mode was documented incorrectly (#1100215)
+- do not crash when unsetting running function from another one (#1100215)
+- should report an error when trying to cd into directory without execution bit (#1109893)
+- job locking mechanism did not survive compiler optimization (#1116506)
+
 * Wed Feb 26 2014 Michal Hlavinka <mhlavink@redhat.com> - 20120801-19
 - reading a file via command substitution did not work when any of stdin,
   stdout or stderr were closed (#1070328)
