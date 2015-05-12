@@ -8,7 +8,7 @@ Group:        System Environment/Shells
 #CPL everywhere else (for KSH itself)
 License:      EPL
 Version:      20120801
-Release:      22%{?dist}
+Release:      22%{?dist}.1
 Source0:      http://www.research.att.com/~gsf/download/tgz/ast-ksh.%{releasedate}.tgz
 Source1:      http://www.research.att.com/~gsf/download/tgz/INIT.%{releasedate}.tgz
 Source2:      kshcomp.conf
@@ -126,6 +126,9 @@ Patch52: ksh-20120801-retfix.patch
 # sent upstream, for ksh <= 2014-09-30
 Patch53: ksh-20120801-cdfork.patch
 
+# not upstream yet, for ksh <= 2015-04-03, rhbz#1200534
+Patch54: ksh-20140801-arraylen.patch
+
 BuildRoot:    %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 Conflicts:    pdksh
 Requires: coreutils, diffutils, chkconfig
@@ -182,6 +185,7 @@ with "sh" (the Bourne Shell).
 %patch51 -p1 -b .cdfix4
 %patch52 -p1 -b .retfix
 %patch53 -p1 -b .cdfork
+%patch54 -p1 -b .arraylen
 
 #/dev/fd test does not work because of mock
 sed -i 's|ls /dev/fd|ls /proc/self/fd|' src/cmd/ksh93/features/options
@@ -307,6 +311,9 @@ fi
     rm -rf $RPM_BUILD_ROOT
 
 %changelog
+* Tue Apr 07 2015 Michal Hlavinka <mhlavink@redhat.com> - 20120801-22.1
+- using trap DEBUG could cause segmentation fault (#1209507)
+
 * Mon Nov 24 2014 Michal Hlavinka <mhlavink@redhat.com> - 20120801-22
 - fix postun scriptlet (#1146161)
 
