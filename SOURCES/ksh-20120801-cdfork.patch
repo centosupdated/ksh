@@ -27,12 +27,14 @@
  			{
  				if(cp=getcwd(NIL(char*),0))
  				{  
-@@ -269,8 +263,6 @@ char *path_pwd(Shell_t *shp,int flag)
+@@ -269,8 +263,8 @@ char *path_pwd(Shell_t *shp,int flag)
  				}
  				break;
  			}
 -			case 5:
++			case 4:
 -				return(dfault);
++				return((char*)e_dot);
  		}
  		if(cp && *cp=='/' && test_inode(cp,e_dot))
  			break;
