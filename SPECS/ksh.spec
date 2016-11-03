@@ -8,7 +8,7 @@ Group:        System Environment/Shells
 #CPL everywhere else (for KSH itself)
 License:      EPL
 Version:      20120801
-Release:      22%{?dist}.3
+Release:      26%{?dist}
 Source0:      http://www.research.att.com/~gsf/download/tgz/ast-ksh.%{releasedate}.tgz
 Source1:      http://www.research.att.com/~gsf/download/tgz/INIT.%{releasedate}.tgz
 Source2:      kshcomp.conf
@@ -132,6 +132,30 @@ Patch54: ksh-20140801-arraylen.patch
 # sent upstream, for ksh <= 2014-09-29, rhbz#1212993
 Patch55: ksh-20140801-diskfull.patch
 
+# not upstream yet, rhbz#1192026
+Patch56: ksh-20120801-xufix.patch
+
+# sent upstream, for ksh <= 2014-12-18, rhbz#1192119
+Patch58: ksh-20120801-alarmifs.patch
+
+# not yet upstream, rhbz#1202439
+Patch59: ksh-20140929-safefd.patch
+
+# workaround, for ksh < 2013-05-24, rhbz#1211540
+Patch60: ksh-20120801-trapcom.patch
+
+# not yet upstream, rhbz#1217237
+Patch64: ksh-20120801-nohupfork.patch
+
+# from upstream, for ksh <= 20130409, rhbz#1241014
+Patch65: ksh-20120801-parserfix.patch
+
+# not upstream yet, rhbz#1211538
+Patch66: ksh-20120801-oldenvinit.patch
+
+# from upsteam, for ksh < 2012-10-04, rhbz#1193557
+Patch67: ksh-20120801-emptyarrayinit.patch
+
 BuildRoot:    %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 Conflicts:    pdksh
 Requires: coreutils, diffutils, chkconfig
@@ -190,6 +214,14 @@ with "sh" (the Bourne Shell).
 %patch53 -p1 -b .cdfork
 %patch54 -p1 -b .arraylen
 %patch55 -p1 -b .diskfull
+%patch56 -p1 -b .xufix
+%patch58 -p1 -b .alarmifs
+%patch59 -p1 -b .safefd
+%patch60 -p1 -b .trapcom
+%patch64 -p1 -b .nohupfork
+%patch65 -p1 -b .parserfix
+%patch66 -p1 -b .oldenvinit
+%patch67 -p1 -b .emptyarrayinit
 
 #/dev/fd test does not work because of mock
 sed -i 's|ls /dev/fd|ls /proc/self/fd|' src/cmd/ksh93/features/options
@@ -199,7 +231,7 @@ sed -i '/-c sh\/main.c/s|${mam_cc_FLAGS} |${mam_cc_FLAGS} ${CCFLAGS} |p' src/cmd
 
 %build
 XTRAFLAGS=""
-for f in -P -Wno-unknown-pragmas -Wno-missing-braces -Wno-unused-result -Wno-return-type -Wno-int-to-pointer-cast -Wno-parentheses -Wno-unused -Wno-unused-but-set-variable -Wno-cpp
+for f in -Wno-unknown-pragmas -Wno-missing-braces -Wno-unused-result -Wno-return-type -Wno-int-to-pointer-cast -Wno-parentheses -Wno-unused -Wno-unused-but-set-variable -Wno-cpp
 do
   gcc $f -E - </dev/null >/dev/null 2>&1 && XTRAFLAGS="$XTRAFLAGS $f"
 done
@@ -315,14 +347,24 @@ fi
     rm -rf $RPM_BUILD_ROOT
 
 %changelog
-* Wed Sep 30 2015 Michal Hlavinka <mhlavink@redhat.com> - 20120801-22.3
-- ksh could hang when executed from removed directory (#1267537)
+* Tue Apr 26 2016 Michal Hlavinka <mhlavink@redhat.com> - 20120801-26
+- closing a file descriptor in a command substitution caused loss of the output (#1202439)
+- fix: in a login shell "( cmd & )" does nothing (#1217237)
+- exporting fixed with variable corrupted its data (#1192026)
+- fix segfault when handling a trap (#1211540)
+- combining alarm and IFS caused segfault (#1192119)
+- declaration of a two dimemsional associatve array could add an extra 0 element (#1193557)
+- do not inherit invalid variables during shell initializaton (#1211538)
+- case in a for loop inside a subshell caused syntax error (#1241014)
 
-* Wed Jun 03 2015 Michal Hlavinka <mhlavink@redhat.com> - 20120801-22.2
-- ksh crashed when disk was full (#1227420)
+* Wed Sep 30 2015 Michal Hlavinka <mhlavink@redhat.com> - 20120801-25
+- ksh could hang when executed from removed directory (#1204639)
 
-* Tue Apr 07 2015 Michal Hlavinka <mhlavink@redhat.com> - 20120801-22.1
-- using trap DEBUG could cause segmentation fault (#1209507)
+* Tue Jun 02 2015 Michal Hlavinka <mhlavink@redhat.com> - 20120801-24
+- ksh crashed when disk was full (#1212993)
+
+* Tue Apr 07 2015 Michal Hlavinka <mhlavink@redhat.com> - 20120801-23
+- using trap DEBUG could cause segmentation fault (#1209383)
 
 * Mon Nov 24 2014 Michal Hlavinka <mhlavink@redhat.com> - 20120801-22
 - fix postun scriptlet (#1146161)
