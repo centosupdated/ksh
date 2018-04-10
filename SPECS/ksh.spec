@@ -8,7 +8,7 @@ Group:        System Environment/Shells
 #CPL everywhere else (for KSH itself)
 License:      EPL
 Version:      20120801
-Release:      35%{?dist}
+Release:      137%{?dist}
 Source0:      http://www.research.att.com/~gsf/download/tgz/ast-ksh.%{releasedate}.tgz
 Source1:      http://www.research.att.com/~gsf/download/tgz/INIT.%{releasedate}.tgz
 Source2:      kshcomp.conf
@@ -177,8 +177,14 @@ Patch73: ksh-20120801-badgcc.patch
 # rhbz#1299484
 Patch74: ksh-20120801-mb-after-argvar.patch
 
+# rhbz#1438045
+Patch75: ksh-20120801-kia-warning.patch
+
+# rhbz#1457990
+Patch76: ksh-20120801-jobwait-sigstop.patch
+
 # rhbz#1484937
-Patch75: ksh-20120801-signal-bubbling.patch
+Patch77: ksh-20120801-signal-bubbling.patch
 
 BuildRoot:    %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 Conflicts:    pdksh
@@ -253,7 +259,9 @@ with "sh" (the Bourne Shell).
 %patch72 -p1 -b .unset-param
 %patch73 -p1 -b .badgcc
 %patch74 -p1 -b .mb-after-argvar
-%patch75 -p1 -b .signal-bubbling
+%patch75 -p1 -b .kia-warning
+%patch76 -p1 -b .jobwait-sigstop
+%patch77 -p1 -b .signal-bubbling
 
 #/dev/fd test does not work because of mock
 sed -i 's|ls /dev/fd|ls /proc/self/fd|' src/cmd/ksh93/features/options
@@ -379,9 +387,21 @@ fi
     rm -rf $RPM_BUILD_ROOT
 
 %changelog
-* Wed Jan 24 2018 Siteshwar Vashisht <svashisht@redhat.com> - 20120801-35
+* Fri Feb 16 2018 Kamil Dudka <kdudka@redhat.com> - 20120801-137
+- Increase the release number by 100 to make sure it stays higher than in RHEL-6
+  Related: #1484937
+
+* Wed Jan 24 2018 Siteshwar Vashisht <svashisht@redhat.com> - 20120801-37
 - Add configuration option to enable signal bubbling for backward compatibility
   Resolves: #1484937
+
+* Mon Sep 25 2017 Siteshwar Vashisht <svashisht@redhat.com> - 20120801-36
+- Fix setting terminal foreground process group while resuming process
+  Resolves: #1457990
+
+* Mon Sep 25 2017 Siteshwar Vashisht <svashisht@redhat.com> - 20120801-35
+- Fix warning while creating kia file
+  Resolves: #1438045
 
 * Fri Feb 10 2017 Siteshwar Vashisht <svashisht@redhat.com> - 20120801-34
 - Multibyte character string after $1-9 was not expanded correctly
