@@ -8,7 +8,7 @@ Group:        System Environment/Shells
 #CPL everywhere else (for KSH itself)
 License:      EPL
 Version:      20120801
-Release:      140%{?dist}
+Release:      142%{?dist}
 Source0:      http://www.research.att.com/~gsf/download/tgz/ast-ksh.%{releasedate}.tgz
 Source1:      http://www.research.att.com/~gsf/download/tgz/INIT.%{releasedate}.tgz
 Source2:      kshcomp.conf
@@ -192,6 +192,9 @@ Patch78: ksh-20120801-validate-fd.patch
 # rhbz#1546749
 Patch79: ksh-20120801-nv_open-memcmp.patch
 
+# rhbz#1790544
+Patch80: ksh-20120801-cve-2019-14868.patch
+
 BuildRoot:    %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 Conflicts:    pdksh
 Requires: coreutils, diffutils, chkconfig
@@ -272,6 +275,7 @@ with "sh" (the Bourne Shell).
 %patch77 -p1 -b .signal-bubbling
 %patch78 -p1 -b .validate-fd
 %patch79 -p1 -b .nv_open-memcmp
+%patch80 -p1 -b .cve-2019-14868
 
 #/dev/fd test does not work because of mock
 sed -i 's|ls /dev/fd|ls /proc/self/fd|' src/cmd/ksh93/features/options
@@ -397,6 +401,14 @@ fi
     rm -rf $RPM_BUILD_ROOT
 
 %changelog
+* Mon Feb 17 2020 Siteshwar Vashisht <svashisht@redhat.com> - 20120801-142
+- Bump version number
+  Related: #1790544
+
+* Tue Jan 28 2020 Siteshwar Vashisht <svashisht@redhat.com> - 20120801-141
+- Do not evaluate arithmetic expressions from environment variables at startup
+  Resolves: #1790544
+
 * Wed Aug 14 2019 Siteshwar Vashisht <svashisht@redhat.com> - 20120801-140
 - Add virtual provides for /bin/ksh
   Resolves: #1690042
