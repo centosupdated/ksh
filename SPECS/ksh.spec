@@ -6,7 +6,7 @@ Summary:      The Original ATT Korn Shell
 URL:          http://www.kornshell.com/
 License:      EPL
 Version:      %{releasedate}
-Release:      252%{?dist}
+Release:      254%{?dist}
 Source0:      http://www.research.att.com/~gsf/download/tgz/ast-ksh.%{release_date}.tgz
 Source1:      http://www.research.att.com/~gsf/download/tgz/INIT.%{release_date}.tgz
 Source2:      kshcomp.conf
@@ -214,6 +214,9 @@ Patch87: ksh-20120801-covsfix2.patch
 # rhbz#1624125
 Patch88: ksh-20120801-annocheck.patch
 
+# rhbz#1790547
+Patch89: ksh-20120801-cve-2019-14868.patch
+
 Conflicts:    pdksh
 Requires: coreutils, diffutils, chkconfig
 BuildRequires: bison
@@ -366,6 +369,13 @@ fi
 %config(noreplace) %{_sysconfdir}/binfmt.d/kshcomp.conf
 
 %changelog
+* Thu Feb 06 2020 Siteshwar Vashisht <svashisht@redhat.com> - 20120801-254
+- Bump version number to avoid breaking upgrade path
+
+* Wed Jan 08 2020 Siteshwar Vashisht <svashisht@redhat.com> - 20120801-253
+- Do not evaluate arithmetic expressions from environment variables at startup
+  Resolves: #1790547
+
 * Tue Oct 16 2018 Siteshwar Vashisht <svashisht@redhat.com> - 20120801-252
 - Use autosetup instead of setup in spec file
 
