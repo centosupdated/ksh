@@ -8,7 +8,7 @@ Group:        System Environment/Shells
 #CPL everywhere else (for KSH itself)
 License:      EPL
 Version:      20120801
-Release:      142%{?dist}
+Release:      143%{?dist}
 Source0:      http://www.research.att.com/~gsf/download/tgz/ast-ksh.%{releasedate}.tgz
 Source1:      http://www.research.att.com/~gsf/download/tgz/INIT.%{releasedate}.tgz
 Source2:      kshcomp.conf
@@ -195,6 +195,10 @@ Patch79: ksh-20120801-nv_open-memcmp.patch
 # rhbz#1790544
 Patch80: ksh-20120801-cve-2019-14868.patch
 
+# rhbz#2007364
+# upstream commit: https://github.com/ksh93/ksh/commit/4604df9ada906e0a6537157a63b6ce7c0509f34d
+Patch81: ksh-20120801-stack-robustness.patch
+
 BuildRoot:    %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 Conflicts:    pdksh
 Requires: coreutils, diffutils, chkconfig
@@ -276,6 +280,7 @@ with "sh" (the Bourne Shell).
 %patch78 -p1 -b .validate-fd
 %patch79 -p1 -b .nv_open-memcmp
 %patch80 -p1 -b .cve-2019-14868
+%patch81 -p1 -b .stack-robustness
 
 #/dev/fd test does not work because of mock
 sed -i 's|ls /dev/fd|ls /proc/self/fd|' src/cmd/ksh93/features/options
@@ -401,6 +406,10 @@ fi
     rm -rf $RPM_BUILD_ROOT
 
 %changelog
+* Fri Oct 01 2021 Vincent Mihalkovic <vmihalko@redhat.com> - 20120801-143
+- Stack robustness fixes
+  Related: #2007364
+
 * Mon Feb 17 2020 Siteshwar Vashisht <svashisht@redhat.com> - 20120801-142
 - Bump version number
   Related: #1790544
