@@ -6,7 +6,7 @@ Summary:      The Original ATT Korn Shell
 URL:          http://www.kornshell.com/
 License:      EPL
 Version:      %{releasedate}
-Release:      254%{?dist}
+Release:      255%{?dist}
 Source0:      http://www.research.att.com/~gsf/download/tgz/ast-ksh.%{release_date}.tgz
 Source1:      http://www.research.att.com/~gsf/download/tgz/INIT.%{release_date}.tgz
 Source2:      kshcomp.conf
@@ -217,6 +217,9 @@ Patch88: ksh-20120801-annocheck.patch
 # rhbz#1790547
 Patch89: ksh-20120801-cve-2019-14868.patch
 
+# rhbz#1857847
+Patch90: ksh-20120801-jobcontrol.patch
+
 Conflicts:    pdksh
 Requires: coreutils, diffutils, chkconfig
 BuildRequires: bison
@@ -369,6 +372,10 @@ fi
 %config(noreplace) %{_sysconfdir}/binfmt.d/kshcomp.conf
 
 %changelog
+* Mon Jan 03 2022 Vincent Mihalkovic <vmihalko@redhat.com> - 20120801-255
+- Fix race conditions running external commands with job control on
+  Resolves: #1857847
+
 * Thu Feb 06 2020 Siteshwar Vashisht <svashisht@redhat.com> - 20120801-254
 - Bump version number to avoid breaking upgrade path
 
