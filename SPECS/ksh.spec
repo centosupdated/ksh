@@ -6,7 +6,7 @@ Summary:      The Original ATT Korn Shell
 URL:          http://www.kornshell.com/
 License:      EPL
 Version:      %{releasedate}
-Release:      255%{?dist}
+Release:      256%{?dist}
 Source0:      http://www.research.att.com/~gsf/download/tgz/ast-ksh.%{release_date}.tgz
 Source1:      http://www.research.att.com/~gsf/download/tgz/INIT.%{release_date}.tgz
 Source2:      kshcomp.conf
@@ -220,6 +220,9 @@ Patch89: ksh-20120801-cve-2019-14868.patch
 # rhbz#1857847
 Patch90: ksh-20120801-jobcontrol.patch
 
+# rhbz#2060600
+Patch91: ksh-20120801-signal-bubbling.patch
+
 Conflicts:    pdksh
 Requires: coreutils, diffutils, chkconfig
 BuildRequires: bison
@@ -372,6 +375,10 @@ fi
 %config(noreplace) %{_sysconfdir}/binfmt.d/kshcomp.conf
 
 %changelog
+* Thu Jul 21 2022 Vincent Mihalkovic <vmihalko@redhat.com> - 20120801-256
+- Do not evaluate arithmetic expressions from environment variables at startup
+  Resolves: #2060600
+
 * Mon Jan 03 2022 Vincent Mihalkovic <vmihalko@redhat.com> - 20120801-255
 - Fix race conditions running external commands with job control on
   Resolves: #1857847
